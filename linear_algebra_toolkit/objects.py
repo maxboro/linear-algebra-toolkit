@@ -27,7 +27,11 @@ class Vector(LAObject):
                 raise TypeError("Should be an int or float")
 
         self.n = len(vector_elements)
-        self.vector_elements = vector_elements
+        self._vector_elements = vector_elements
+
+    @property
+    def vector_elements(self):
+        return self._vector_elements
 
     def __repr__(self):
         return f"Vector({self.vector_elements}, n elements={self.n})"
@@ -183,7 +187,11 @@ class Matrix(LAObject):
 
         self.m = len(matrix_elements)
         self.n = n
-        self.matrix_elements = matrix_elements
+        self._matrix_elements = matrix_elements
+
+    @property
+    def matrix_elements(self):
+        return self._matrix_elements
 
     def __repr__(self):
         return f"Matrix({self.matrix_elements}, shape={self.m}x{self.n})"
