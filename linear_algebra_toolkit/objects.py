@@ -53,12 +53,21 @@ class Vector:
         return Vector(result)
 
     def __add__(self, other):
-        self._require_other_vector(other)
-        self._require_similar_shape(other)
+        if isinstance(other, Vector):
+            self._require_similar_shape(other)
 
-        result = self._create_none_list(self.n)
-        for n_ind in range(self.n):
-            result[n_ind] = self.vector_elements[n_ind] + other.vector_elements[n_ind]
+            result = self._create_none_list(self.n)
+            for n_ind in range(self.n):
+                result[n_ind] = self.vector_elements[n_ind] + other.vector_elements[n_ind]
+        elif isinstance(other, Matrix):
+            if other.shape[0] == 1:
+                return self.as_row_matrix() + other
+            elif other.shape[1] == 1:
+                return self.as_col_matrix() + other
+            else:
+                raise ValueError(f"Operation cannot be performed for shape of other {other.shape}, must be mx1, 1xn")
+        else:
+            raise TypeError("Other should be Vector of Matrix")
         return Vector(result)
 
     def __sub__(self, other):
@@ -136,6 +145,14 @@ class Vector:
     def __abs__(self):
         new_vector_elements = [abs(x) for x in self.vector_elements]
         return Vector(new_vector_elements)
+
+    def as_row_matrix(self) -> "Matrix":
+        return Matrix([self.vector_elements])
+    
+    def as_col_matrix(self) -> "Matrix":
+        matrix_elements = [[element] for element in self.vector_elements]
+        return Matrix(matrix_elements)
+
 
 class Matrix:
     def __init__(self, matrix_elements: List[List[Any]]):
