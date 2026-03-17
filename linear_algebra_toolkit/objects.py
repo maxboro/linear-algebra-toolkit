@@ -1,7 +1,7 @@
 from typing import List, Any
 import math
 from abc import ABC, abstractmethod
-from .utils import zero_aware_division
+from .utils import zero_aware_division, vector_dot_product
 
 class LAObject(ABC):
 
@@ -115,13 +115,19 @@ class Vector(LAObject):
         return self.__mul__(other)
 
     def __matmul__(self, other):
-        self._require_other_vector(other)
-        self._require_similar_shape(other)
-
-        result = 0
-        for ind in range(self.n):
-            result += self.vector_elements[ind] * other.vector_elements[ind]
-        return result
+        if isinstance(other, Vector):
+            return vector_dot_product(self.vector_elements, other.vector_elements)
+        elif isinstance(other, Matrix):
+            if self.n != other.m:
+                raise ValueError(f"{self.n} != {other.m}")
+            result_elements = []
+            for ind in range(other.n):
+                matrix_row_elements = other.get_col_elements(ind)
+                row_dot_product = vector_dot_product(self.vector_elements, matrix_row_elements)
+                result_elements.append(row_dot_product)
+            return Vector(result_elements)
+        else:
+            raise TypeError("Other should be Matrix or Vector")
 
     def norm(self, mode="euclidean"):
         if mode == "euclidean":
@@ -273,16 +279,6 @@ class Matrix(LAObject):
             col_elements.append(row[index])
         return col_elements
 
-    @staticmethod
-    def _vector_dot_product(vec1: list, vec2: list):
-        if len(vec1) != len(vec2):
-            raise RuntimeError(f"Vector len should be equal {len(vec1)} != {len(vec2)}")
-
-        result = 0
-        for ind in range(len(vec1)):
-            result += vec1[ind] * vec2[ind]
-        return result
-
     def __matmul__(self, other):
         if isinstance(other, Matrix):
             if self.n != other.m:
@@ -293,15 +289,15 @@ class Matrix(LAObject):
                 for n_ind in range(other.n):
                     self_row = self.get_row_elements(m_ind)
                     other_col = other.get_col_elements(n_ind)
-                    vector_dot_product = self._vector_dot_product(self_row, other_col)
-                    result[m_ind][n_ind] = vector_dot_product
+                    dot_product = vector_dot_product(self_row, other_col)
+                    result[m_ind][n_ind] = dot_product
             return Matrix(result)
         elif isinstance(other, Vector):
             if self.n != other.n:
                 raise ValueError(f"{self.n} != {other.n}")
             result_elements = []
             for self_row in self.matrix_elements:
-                row_dot_product = self._vector_dot_product(self_row, other.vector_elements)
+                row_dot_product = vector_dot_product(self_row, other.vector_elements)
                 result_elements.append(row_dot_product)
             return Vector(result_elements)
         else:
