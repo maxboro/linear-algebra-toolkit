@@ -1,0 +1,310 @@
+from typing import List, Any
+import math
+from .utils import zero_aware_division
+
+class Vector:
+    def __init__(self, vector_elements: List[Any]):
+        if not isinstance(vector_elements, list):
+            raise TypeError("Should be a list")
+        if len(vector_elements) == 0:
+            raise ValueError("Empty vectors are not allowed")
+
+        for element in vector_elements:
+            if not isinstance(element, (int, float)):
+                raise TypeError("Should be an int or float")
+
+        self.n = len(vector_elements)
+        self.vector_elements = vector_elements
+
+    def __repr__(self):
+        return f"Vector({self.vector_elements}, n elements={self.n})"
+
+    def _require_other_vector(self, other):
+        if not isinstance(other, Vector):
+            raise RuntimeError("Operation is possible only among Vectors")
+
+    def _require_similar_shape(self, other):
+        if self.n != other.n:
+            raise RuntimeError(f"Need to be with similar shapes {self.n} != {other.n}")
+
+    @staticmethod
+    def _create_none_list(n):
+        new_list = [None for _ in range(n)]
+        return new_list
+
+    @property
+    def shape(self):
+        return (self.n,)
+
+    def __eq__(self, other):
+        if not isinstance(other, Vector):
+            return NotImplemented
+        return self.vector_elements == other.vector_elements
+
+    def __ne__(self, other):
+        if not isinstance(other, Vector):
+            return NotImplemented
+        return self.vector_elements != other.vector_elements
+
+    def __round__(self, ndigits: int = None):
+        result = self._create_none_list(self.n)
+        for n_ind in range(self.n):
+            result[n_ind] = round(self.vector_elements[n_ind], ndigits)
+        return Vector(result)
+
+    def __add__(self, other):
+        self._require_other_vector(other)
+        self._require_similar_shape(other)
+
+        result = self._create_none_list(self.n)
+        for n_ind in range(self.n):
+            result[n_ind] = self.vector_elements[n_ind] + other.vector_elements[n_ind]
+        return Vector(result)
+
+    def __sub__(self, other):
+        self._require_other_vector(other)
+        self._require_similar_shape(other)
+
+        result = self._create_none_list(self.n)
+        for n_ind in range(self.n):
+            result[n_ind] = self.vector_elements[n_ind] - other.vector_elements[n_ind]
+        return Vector(result)
+
+    def __mul__(self, other):
+        result = self._create_none_list(self.n)
+        if isinstance(other, (int, float)):
+            for n_ind in range(self.n):
+                result[n_ind] = self.vector_elements[n_ind] * other
+        elif isinstance(other, Vector):
+            # Hadamard product
+            self._require_similar_shape(other)
+            for n_ind in range(self.n):
+                result[n_ind] = self.vector_elements[n_ind] * other.vector_elements[n_ind]
+        else:
+            raise TypeError("Not supported")
+        return Vector(result)
+
+    def __truediv__(self, other):
+        result = self._create_none_list(self.n)
+        if isinstance(other, (int, float)):
+            for n_ind in range(self.n):
+                result[n_ind] = zero_aware_division(self.vector_elements[n_ind], other)
+        elif isinstance(other, Vector):
+            # element wise
+            self._require_similar_shape(other)
+            for n_ind in range(self.n):
+                result[n_ind] = zero_aware_division(self.vector_elements[n_ind], other.vector_elements[n_ind])
+        else:
+            raise TypeError("Not supported")
+        return Vector(result)
+
+    def __rmul__(self, other):
+        return self.__mul__(other)
+
+    def __matmul__(self, other):
+        self._require_other_vector(other)
+        self._require_similar_shape(other)
+
+        result = 0
+        for ind in range(self.n):
+            result += self.vector_elements[ind] * other.vector_elements[ind]
+        return result
+
+    def norm(self, mode="euclidean"):
+        if mode == "euclidean":
+            return math.sqrt(sum([x**2 for x in self.vector_elements]))
+        elif mode == "manhattan":
+            return sum([abs(x) for x in self.vector_elements])
+        elif mode == "max":
+            return max([abs(x) for x in self.vector_elements])
+        else:
+            raise ValueError("Mode can be 'euclidean' or 'manhattan' or 'max'")
+            
+
+    def __len__(self):
+        return len(self.vector_elements)
+
+    @property
+    def normalized(self):
+        """Normalize to norm 1."""
+        current_norm = self.norm(mode="euclidean")
+        if current_norm == 0:
+            raise ValueError("Cannot normalize zero vector")
+        norm_coef = 1 / current_norm
+        return self.__mul__(norm_coef)
+
+    def __abs__(self):
+        new_vector_elements = [abs(x) for x in self.vector_elements]
+        return Vector(new_vector_elements)
+
+class Matrix:
+    def __init__(self, matrix_elements: List[List[Any]]):
+        if not isinstance(matrix_elements, list):
+            raise TypeError("Should be a list")
+        if len(matrix_elements) == 0:
+            raise ValueError("Empty matrixes are not allowed")
+
+        n = None
+        for row in matrix_elements:
+            if not isinstance(row, list):
+                raise TypeError("Should be a list")
+
+            if n is None:
+                n = len(row)
+            elif n != len(row):
+                raise ValueError("incorrect shape")
+
+        self.m = len(matrix_elements)
+        self.n = n
+        self.matrix_elements = matrix_elements
+
+    def __repr__(self):
+        return f"Matrix({self.matrix_elements}, shape={self.m}x{self.n})"
+
+    def _require_other_matrix(self, other):
+        if not isinstance(other, Matrix):
+            raise RuntimeError("Operation is possible only among Matrixes")
+
+    def _require_similar_shape(self, other):
+        if self.shape != other.shape:
+            raise RuntimeError(f"Need to be with similar shapes {self.shape} != {other.shape}")
+
+    @staticmethod
+    def _create_none_list(m, n):
+        new_list = [[None for _ in range(n)] for _ in range(m)]
+        return new_list
+
+    @property
+    def shape(self):
+        return (self.m, self.n)
+
+    def __eq__(self, other):
+        if not isinstance(other, Matrix):
+            return NotImplemented
+        return self.matrix_elements == other.matrix_elements
+
+    def __ne__(self, other):
+        if not isinstance(other, Matrix):
+            return NotImplemented
+        return self.matrix_elements != other.matrix_elements
+
+    def __round__(self, ndigits: int = None):
+        result = self._create_none_list(self.m, self.n)
+        for m_ind in range(self.m):
+            for n_ind in range(self.n):
+                result[m_ind][n_ind] = round(self.matrix_elements[m_ind][n_ind], ndigits)
+        return Matrix(result)
+
+    def __add__(self, other):
+        self._require_other_matrix(other)
+        self._require_similar_shape(other)
+
+        result = self._create_none_list(self.m, self.n)
+        for m_ind in range(self.m):
+            for n_ind in range(self.n):
+                result[m_ind][n_ind] = self.matrix_elements[m_ind][n_ind] + other.matrix_elements[m_ind][n_ind]
+        return Matrix(result)
+
+    def __sub__(self, other):
+        self._require_other_matrix(other)
+        self._require_similar_shape(other)
+
+        result = self._create_none_list(self.m, self.n)
+        for m_ind in range(self.m):
+            for n_ind in range(self.n):
+                result[m_ind][n_ind] = self.matrix_elements[m_ind][n_ind] - other.matrix_elements[m_ind][n_ind]
+        return Matrix(result)
+
+    def __mul__(self, other):
+        result = self._create_none_list(self.m, self.n)
+        if isinstance(other, (int, float)):
+            for m_ind in range(self.m):
+                for n_ind in range(self.n):
+                    result[m_ind][n_ind] = self.matrix_elements[m_ind][n_ind] * other
+        elif isinstance(other, Matrix):
+            # Hadamard product
+            self._require_similar_shape(other)
+            for m_ind in range(self.m):
+                for n_ind in range(self.n):
+                    result[m_ind][n_ind] = self.matrix_elements[m_ind][n_ind] * other.matrix_elements[m_ind][n_ind]
+        else:
+            raise TypeError("Not supported")
+        return Matrix(result)
+
+    def __truediv__(self, other):
+        result = self._create_none_list(self.m, self.n)
+        if isinstance(other, (int, float)):
+            for m_ind in range(self.m):
+                for n_ind in range(self.n):
+                    result[m_ind][n_ind] = zero_aware_division(self.matrix_elements[m_ind][n_ind], other)
+        elif isinstance(other, Matrix):
+            # Hadamard product
+            self._require_similar_shape(other)
+            for m_ind in range(self.m):
+                for n_ind in range(self.n):
+                    result[m_ind][n_ind] = zero_aware_division(self.matrix_elements[m_ind][n_ind], other.matrix_elements[m_ind][n_ind])
+        else:
+            raise TypeError("Not supported")
+        return Matrix(result)
+
+    def __rmul__(self, other):
+        return self.__mul__(other)
+
+    def get_row_elements(self, index: int) -> list:
+        return self.matrix_elements[index].copy()
+
+    def get_col_elements(self, index: int) -> list:
+        col_elements = []
+        for row in self.matrix_elements:
+            col_elements.append(row[index])
+        return col_elements
+
+    @staticmethod
+    def _vector_dot_product(vec1: list, vec2: list):
+        if len(vec1) != len(vec2):
+            raise RuntimeError(f"Vector len should be equal {len(vec1)} != {len(vec2)}")
+
+        result = 0
+        for ind in range(len(vec1)):
+            result += vec1[ind] * vec2[ind]
+        return result
+
+    def __matmul__(self, other):
+        self._require_other_matrix(other)
+        if self.n != other.m:
+            raise RuntimeError(f"Incompatible shape {self.n} != {other.m}")
+
+        result = self._create_none_list(self.m, other.n)
+        for m_ind in range(self.m):
+            for n_ind in range(other.n):
+                self_row = self.get_row_elements(m_ind)
+                other_col = other.get_col_elements(n_ind)
+                vector_dot_product = self._vector_dot_product(self_row, other_col)
+                result[m_ind][n_ind] = vector_dot_product
+        return Matrix(result)
+
+    def get_flatten_elements(self) -> list:
+        elements = []
+        for row in self.matrix_elements:
+            for value in row:
+                elements.append(value)
+        return elements
+
+    def norm(self):
+        """Frobenius norm"""
+        flatten = self.get_flatten_elements()
+        result = math.sqrt(sum([x**2 for x in flatten]))
+        return result
+
+    @property
+    def T(self):
+        """Get transposed matrix"""
+        result = self._create_none_list(self.n, self.m)
+        for m_ind in range(self.m):
+            for n_ind in range(self.n):
+                result[n_ind][m_ind] = self.matrix_elements[m_ind][n_ind]
+        return Matrix(result)
+
+    def __abs__(self):
+        new_vector_elements = [[abs(x) for x in row] for row in self.matrix_elements]
+        return Matrix(new_vector_elements)
