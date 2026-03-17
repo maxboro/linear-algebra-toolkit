@@ -52,32 +52,29 @@ class Vector:
             result[n_ind] = round(self.vector_elements[n_ind], ndigits)
         return Vector(result)
 
-    def __add__(self, other):
+    def _increment(self, other, sign):
         if isinstance(other, Vector):
             self._require_similar_shape(other)
 
             result = self._create_none_list(self.n)
             for n_ind in range(self.n):
-                result[n_ind] = self.vector_elements[n_ind] + other.vector_elements[n_ind]
+                result[n_ind] = self.vector_elements[n_ind] + sign * other.vector_elements[n_ind]
         elif isinstance(other, Matrix):
             if other.shape[0] == 1:
-                return self.as_row_matrix() + other
+                return self.as_row_matrix() + sign * other
             elif other.shape[1] == 1:
-                return self.as_col_matrix() + other
+                return self.as_col_matrix() + sign * other
             else:
                 raise ValueError(f"Operation cannot be performed for shape of other {other.shape}, must be mx1, 1xn")
         else:
-            raise TypeError("Other should be Vector of Matrix")
+            raise TypeError("Other should be Vector or Matrix")
         return Vector(result)
+
+    def __add__(self, other):
+        return self._increment(other, sign = 1)
 
     def __sub__(self, other):
-        self._require_other_vector(other)
-        self._require_similar_shape(other)
-
-        result = self._create_none_list(self.n)
-        for n_ind in range(self.n):
-            result[n_ind] = self.vector_elements[n_ind] - other.vector_elements[n_ind]
-        return Vector(result)
+        return self._increment(other, sign = -1)
 
     def __mul__(self, other):
         result = self._create_none_list(self.n)
