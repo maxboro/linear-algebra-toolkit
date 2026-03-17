@@ -161,7 +161,7 @@ class Vector(LAObject):
         return Vector(new_vector_elements)
 
     def as_row_matrix(self) -> "Matrix":
-        return Matrix([self.vector_elements])
+        return Matrix([self.vector_elements.copy()])
     
     def as_col_matrix(self) -> "Matrix":
         matrix_elements = [[element] for element in self.vector_elements]
@@ -179,7 +179,8 @@ class Matrix(LAObject):
         for row in matrix_elements:
             if not isinstance(row, list):
                 raise TypeError("Should be a list")
-
+            if len(row) == 0:
+                raise ValueError("Empty matrix not allowed")
             if n is None:
                 n = len(row)
             elif n != len(row):
