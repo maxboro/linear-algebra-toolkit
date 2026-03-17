@@ -238,7 +238,6 @@ class Matrix:
                 for n_ind in range(self.n):
                     result[m_ind][n_ind] = zero_aware_division(self.matrix_elements[m_ind][n_ind], other)
         elif isinstance(other, Matrix):
-            # Hadamard product
             self._require_similar_shape(other)
             for m_ind in range(self.m):
                 for n_ind in range(self.n):
