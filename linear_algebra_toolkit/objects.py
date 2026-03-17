@@ -1,8 +1,21 @@
 from typing import List, Any
 import math
+from abc import ABC, abstractmethod
 from .utils import zero_aware_division
 
-class Vector:
+class LAObject(ABC):
+
+    @abstractmethod
+    def additive_operation(self, other, sign):
+        pass
+
+    def __add__(self, other):
+        return self.additive_operation(other, sign = 1)
+
+    def __sub__(self, other):
+        return self.additive_operation(other, sign = -1)
+
+class Vector(LAObject):
     def __init__(self, vector_elements: List[Any]):
         if not isinstance(vector_elements, list):
             raise TypeError("Should be a list")
@@ -52,13 +65,14 @@ class Vector:
             result[n_ind] = round(self.vector_elements[n_ind], ndigits)
         return Vector(result)
 
-    def _increment(self, other, sign):
+    def additive_operation(self, other, sign):
         if isinstance(other, Vector):
             self._require_similar_shape(other)
 
             result = self._create_none_list(self.n)
             for n_ind in range(self.n):
                 result[n_ind] = self.vector_elements[n_ind] + sign * other.vector_elements[n_ind]
+            return Vector(result)
         elif isinstance(other, Matrix):
             if other.shape[0] == 1:
                 return self.as_row_matrix() + sign * other
@@ -68,13 +82,6 @@ class Vector:
                 raise ValueError(f"Operation cannot be performed for shape of other {other.shape}, must be mx1, 1xn")
         else:
             raise TypeError("Other should be Vector or Matrix")
-        return Vector(result)
-
-    def __add__(self, other):
-        return self._increment(other, sign = 1)
-
-    def __sub__(self, other):
-        return self._increment(other, sign = -1)
 
     def __mul__(self, other):
         result = self._create_none_list(self.n)
@@ -151,7 +158,7 @@ class Vector:
         return Matrix(matrix_elements)
 
 
-class Matrix:
+class Matrix(LAObject):
     def __init__(self, matrix_elements: List[List[Any]]):
         if not isinstance(matrix_elements, list):
             raise TypeError("Should be a list")
@@ -208,26 +215,20 @@ class Matrix:
             for n_ind in range(self.n):
                 result[m_ind][n_ind] = round(self.matrix_elements[m_ind][n_ind], ndigits)
         return Matrix(result)
+    
+    def additive_operation(self, other, sign):
+        if isinstance(other, Vector):
+            return sign * other + self
+        elif isinstance(other, Matrix):
+            self._require_similar_shape(other)
 
-    def __add__(self, other):
-        self._require_other_matrix(other)
-        self._require_similar_shape(other)
-
-        result = self._create_none_list(self.m, self.n)
-        for m_ind in range(self.m):
-            for n_ind in range(self.n):
-                result[m_ind][n_ind] = self.matrix_elements[m_ind][n_ind] + other.matrix_elements[m_ind][n_ind]
-        return Matrix(result)
-
-    def __sub__(self, other):
-        self._require_other_matrix(other)
-        self._require_similar_shape(other)
-
-        result = self._create_none_list(self.m, self.n)
-        for m_ind in range(self.m):
-            for n_ind in range(self.n):
-                result[m_ind][n_ind] = self.matrix_elements[m_ind][n_ind] - other.matrix_elements[m_ind][n_ind]
-        return Matrix(result)
+            result = self._create_none_list(self.m, self.n)
+            for m_ind in range(self.m):
+                for n_ind in range(self.n):
+                    result[m_ind][n_ind] = self.matrix_elements[m_ind][n_ind] + sign * other.matrix_elements[m_ind][n_ind]
+            return Matrix(result)
+        else:
+            raise TypeError("Other should be Vector or Matrix")
 
     def __mul__(self, other):
         result = self._create_none_list(self.m, self.n)
