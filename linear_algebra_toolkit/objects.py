@@ -284,18 +284,28 @@ class Matrix(LAObject):
         return result
 
     def __matmul__(self, other):
-        self._require_other_matrix(other)
-        if self.n != other.m:
-            raise RuntimeError(f"Incompatible shape {self.n} != {other.m}")
+        if isinstance(other, Matrix):
+            if self.n != other.m:
+                raise RuntimeError(f"Incompatible shape {self.n} != {other.m}")
 
-        result = self._create_none_list(self.m, other.n)
-        for m_ind in range(self.m):
-            for n_ind in range(other.n):
-                self_row = self.get_row_elements(m_ind)
-                other_col = other.get_col_elements(n_ind)
-                vector_dot_product = self._vector_dot_product(self_row, other_col)
-                result[m_ind][n_ind] = vector_dot_product
-        return Matrix(result)
+            result = self._create_none_list(self.m, other.n)
+            for m_ind in range(self.m):
+                for n_ind in range(other.n):
+                    self_row = self.get_row_elements(m_ind)
+                    other_col = other.get_col_elements(n_ind)
+                    vector_dot_product = self._vector_dot_product(self_row, other_col)
+                    result[m_ind][n_ind] = vector_dot_product
+            return Matrix(result)
+        elif isinstance(other, Vector):
+            if self.n != other.n:
+                raise ValueError(f"{self.n} != {other.n}")
+            result_elements = []
+            for self_row in self.matrix_elements:
+                row_dot_product = self._vector_dot_product(self_row, other.vector_elements)
+                result_elements.append(row_dot_product)
+            return Vector(result_elements)
+        else:
+            raise TypeError("Other should be Matrix or Vector")
 
     def get_flatten_elements(self) -> list:
         elements = []
