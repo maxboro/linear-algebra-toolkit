@@ -1,12 +1,27 @@
-from typing import List, Any
+"""Core linear algebra objects used throughout the toolkit.
+
+The module exposes lightweight ``Vector`` and ``Matrix`` classes designed for
+educational use and implemented without third-party numerical libraries.
+"""
+
 import math
 from abc import ABC, abstractmethod
+from typing import Any, List
+
 from .utils import zero_aware_division, vector_dot_product
 
+
 class LAObject(ABC):
+    """Base class for objects that support additive arithmetic."""
 
     @abstractmethod
     def additive_operation(self, other, sign):
+        """Implement addition or subtraction against another object.
+
+        Args:
+            other: The value to combine with ``self``.
+            sign: ``1`` for addition and ``-1`` for subtraction.
+        """
         pass
 
     def __add__(self, other):
@@ -15,8 +30,20 @@ class LAObject(ABC):
     def __sub__(self, other):
         return self.additive_operation(other, sign = -1)
 
+
 class Vector(LAObject):
+    """One-dimensional numeric object with basic linear algebra operations.
+
+    Vectors support:
+    - addition and subtraction with vectors of the same length
+    - addition and subtraction with ``1 x n`` or ``n x 1`` matrices
+    - scalar and element-wise multiplication and division
+    - dot products with vectors and multiplication by compatible matrices
+    - common norms, normalization, and conversion to matrix form
+    """
+
     def __init__(self, vector_elements: List[Any]):
+        """Create a vector from a non-empty list of numeric values."""
         if not isinstance(vector_elements, list):
             raise TypeError("Should be a list")
         if len(vector_elements) == 0:
@@ -31,6 +58,7 @@ class Vector(LAObject):
 
     @property
     def vector_elements(self):
+        """Return the stored vector elements."""
         return self._vector_elements
 
     def __repr__(self):
@@ -51,6 +79,7 @@ class Vector(LAObject):
 
     @property
     def shape(self):
+        """Return the vector shape as a one-item tuple."""
         return (self.n,)
 
     def __eq__(self, other):
@@ -134,6 +163,10 @@ class Vector(LAObject):
             raise TypeError("Other should be Matrix or Vector")
 
     def norm(self, mode="euclidean"):
+        """Return the vector norm for the requested mode.
+
+        Supported modes are ``"euclidean"``, ``"manhattan"``, and ``"max"``.
+        """
         if mode == "euclidean":
             return math.sqrt(sum([x**2 for x in self.vector_elements]))
         elif mode == "manhattan":
@@ -149,7 +182,7 @@ class Vector(LAObject):
 
     @property
     def normalized(self):
-        """Normalize to norm 1."""
+        """Return a copy scaled to have Euclidean norm equal to ``1``."""
         current_norm = self.norm(mode="euclidean")
         if current_norm == 0:
             raise ValueError("Cannot normalize zero vector")
@@ -161,15 +194,28 @@ class Vector(LAObject):
         return Vector(new_vector_elements)
 
     def as_row_matrix(self) -> "Matrix":
+        """Return the vector as a ``1 x n`` matrix."""
         return Matrix([self.vector_elements.copy()])
     
     def as_col_matrix(self) -> "Matrix":
+        """Return the vector as a ``n x 1`` matrix."""
         matrix_elements = [[element] for element in self.vector_elements]
         return Matrix(matrix_elements)
 
 
 class Matrix(LAObject):
+    """Two-dimensional numeric object with basic matrix operations.
+
+    Matrices support:
+    - addition and subtraction with matrices of the same shape
+    - addition and subtraction with compatible row or column vectors
+    - scalar and element-wise multiplication and division
+    - matrix-matrix and matrix-vector multiplication
+    - transpose, flattening, absolute value, and the Frobenius norm
+    """
+
     def __init__(self, matrix_elements: List[List[Any]]):
+        """Create a matrix from a non-empty rectangular list of rows."""
         if not isinstance(matrix_elements, list):
             raise TypeError("Should be a list")
         if len(matrix_elements) == 0:
@@ -195,6 +241,7 @@ class Matrix(LAObject):
 
     @property
     def matrix_elements(self):
+        """Return the stored matrix elements."""
         return self._matrix_elements
 
     def __repr__(self):
@@ -215,6 +262,7 @@ class Matrix(LAObject):
 
     @property
     def shape(self):
+        """Return the matrix shape as ``(rows, columns)``."""
         return (self.m, self.n)
 
     def __eq__(self, other):
@@ -283,9 +331,11 @@ class Matrix(LAObject):
         return self.__mul__(other)
 
     def get_row_elements(self, index: int) -> list:
+        """Return a copy of the row at ``index``."""
         return self.matrix_elements[index].copy()
 
     def get_col_elements(self, index: int) -> list:
+        """Return a copy of the column at ``index``."""
         col_elements = []
         for row in self.matrix_elements:
             col_elements.append(row[index])
@@ -316,6 +366,7 @@ class Matrix(LAObject):
             raise TypeError("Other should be Matrix or Vector")
 
     def get_flatten_elements(self) -> list:
+        """Return the matrix elements flattened in row-major order."""
         elements = []
         for row in self.matrix_elements:
             for value in row:
@@ -323,14 +374,14 @@ class Matrix(LAObject):
         return elements
 
     def norm(self):
-        """Frobenius norm"""
+        """Return the Frobenius norm of the matrix."""
         flatten = self.get_flatten_elements()
         result = math.sqrt(sum([x**2 for x in flatten]))
         return result
 
     @property
     def T(self):
-        """Get transposed matrix"""
+        """Return the transpose of the matrix."""
         result = self._create_none_list(self.n, self.m)
         for m_ind in range(self.m):
             for n_ind in range(self.n):
