@@ -181,6 +181,9 @@ class Matrix(LAObject):
                 raise TypeError("Should be a list")
             if len(row) == 0:
                 raise ValueError("Empty matrix are not allowed")
+            for element in row:
+                if not isinstance(element, (int, float)):
+                    raise TypeError("Should be an int or float")
             if n is None:
                 n = len(row)
             elif n != len(row):
