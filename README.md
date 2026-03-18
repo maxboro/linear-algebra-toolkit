@@ -1,5 +1,7 @@
 # Linear Algebra Toolkit
 
+[![PyPI version](https://img.shields.io/pypi/v/linear-algebra-toolkit.svg)](https://pypi.org/project/linear-algebra-toolkit/)
+
 `linear-algebra-toolkit` is a small pure-Python package for experimenting with
 core linear algebra operations without NumPy or other numerical libraries.
 
