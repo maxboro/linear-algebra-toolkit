@@ -1,6 +1,8 @@
 *.pyc
 __pycache__
 *.egg-info
-/dist
-local_docs
-build
+dist/
+build/
+local_docs/
+*.whl
+*.tar.gz

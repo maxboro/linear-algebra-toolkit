@@ -1,11 +1,26 @@
 # Linear Algebra Toolkit
 
-`linear_algebra_toolkit` is a small pure-Python project for experimenting with
+`linear-algebra-toolkit` is a small pure-Python package for experimenting with
 core linear algebra operations without NumPy or other numerical libraries.
 
 The codebase is intentionally simple and explicit. It is best suited for
 learning, reading through the implementation, and running small examples rather
 than for high-performance scientific computing.
+
+## Installation
+
+Install the published package from PyPI with:
+
+```bash
+python -m pip install linear-algebra-toolkit
+```
+
+If you are working from a local checkout, install the project in editable mode
+with:
+
+```bash
+python -m pip install -e .
+```
 
 ## What the project provides
 
@@ -14,6 +29,7 @@ than for high-performance scientific computing.
 - Operator overloads for addition, subtraction, element-wise multiplication and
   division, and linear algebra products through `@`.
 - A couple of small utility helpers used by the core objects.
+- No runtime dependencies outside the Python standard library.
 
 ## Design goals
 
@@ -23,8 +39,7 @@ than for high-performance scientific computing.
 
 ## Quick start
 
-Run Python from the repository root and import the public objects directly from
-the package:
+Import the public objects directly from the package:
 
 ```python
 from linear_algebra_toolkit import Matrix, Vector
@@ -76,14 +91,16 @@ print(vector.as_row_matrix())
 
 ## Running tests
 
+From a repository checkout:
+
 ```bash
 python -m unittest discover -s tests
 ```
 
-## Running example scripts
+## Repository examples
 
-The `examples/` directory contains a few small scripts demonstrating the API.
-From the repository root you can run them like this:
+The repository includes a few small scripts in `examples/` that demonstrate the
+API. From the repository root you can run them like this:
 
 ```bash
 python -m examples.vector_plus_vector
