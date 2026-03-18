@@ -180,7 +180,7 @@ class Matrix(LAObject):
             if not isinstance(row, list):
                 raise TypeError("Should be a list")
             if len(row) == 0:
-                raise ValueError("Empty matrix not allowed")
+                raise ValueError("Empty matrix are not allowed")
             if n is None:
                 n = len(row)
             elif n != len(row):
