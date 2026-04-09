@@ -98,6 +98,22 @@ class VectorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             Vector([0, 0]).normalized
 
+    def test_vector_orthogonal_check(self):
+        vec1 = Vector([10, 0, 0])
+        vec2 = Vector([0, 6, 1])
+        is_orthogonal_to = vec1.is_orthogonal_to(vec2)
+        self.assertTrue(is_orthogonal_to)
+        is_orthonormal_to = vec1.is_orthonormal_to(vec2)
+        self.assertFalse(is_orthonormal_to)
+
+
+        vec1 = Vector([1, 0, 0])
+        vec2 = Vector([0, 0, 1])
+        is_orthogonal_to = vec1.is_orthogonal_to(vec2)
+        self.assertTrue(is_orthogonal_to)
+        is_orthonormal_to = vec1.is_orthonormal_to(vec2)
+        self.assertTrue(is_orthonormal_to)
+
 
 class MatrixTests(unittest.TestCase):
     def test_matrix_constructor_validates_shape(self):

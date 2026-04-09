@@ -202,6 +202,20 @@ class Vector(LAObject):
         matrix_elements = [[element] for element in self.vector_elements]
         return Matrix(matrix_elements)
 
+    def is_orthogonal_to(self, other) -> bool:
+        if not isinstance(other, Vector):
+            raise TypeError("Operation can be performed with other Vector")
+        dot_product = self @ other
+        return math.isclose(dot_product, 0, abs_tol=1e-9)
+
+    def is_orthonormal_to(self, other) -> bool:
+        if not isinstance(other, Vector):
+            raise TypeError("Operation can be performed with other Vector")
+        dot_product = self @ other
+        self_is_1 = math.isclose(self.norm(), 1, rel_tol=1e-9, abs_tol=1e-12)
+        other_is_1 = math.isclose(other.norm(), 1, rel_tol=1e-9, abs_tol=1e-12)
+        both_are_unit_vectors = self_is_1 and other_is_1
+        return math.isclose(dot_product, 0, abs_tol=1e-9) and both_are_unit_vectors
 
 class Matrix(LAObject):
     """Two-dimensional numeric object with basic matrix operations.
