@@ -405,3 +405,26 @@ class Matrix(LAObject):
     def __abs__(self):
         new_vector_elements = [[abs(x) for x in row] for row in self.matrix_elements]
         return Matrix(new_vector_elements)
+
+    def is_squared(self) -> bool:
+        return self.shape[0] == self.shape[1]
+
+    def is_identity(self) -> bool:
+        if not self.is_squared():
+            return False
+
+        side_size = self.shape[0]
+        for n_row in range(side_size):
+            for n_col in range(side_size):
+                value = self.matrix_elements[n_row][n_col]
+                if n_row == n_col and not math.isclose(value, 1, rel_tol=1e-9, abs_tol=1e-9):
+                    return False
+                elif n_row != n_col and not math.isclose(value, 0, abs_tol=1e-9):
+                    return False
+        return True
+
+    def has_orthonormal_columns(self) -> bool:
+        return (self.T @ self).is_identity()
+
+    def is_orthogonal(self) -> bool:
+        return self.has_orthonormal_columns() and self.is_squared()

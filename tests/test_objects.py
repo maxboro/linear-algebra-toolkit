@@ -216,6 +216,25 @@ class MatrixTests(unittest.TestCase):
 
         self.assertAlmostEqual(matrix.norm(), math.sqrt(30))
 
+    def test_matrix_identity_checks(self):
+        identity = Matrix([[1, 0], [0, 1]])
+        near_identity = Matrix([[0.9999999999999998, 0], [0, 1.0000000000000002]])
+        non_identity = Matrix([[1, 0.1], [0, 1]])
+        non_square = Matrix([[1, 0, 0], [0, 1, 0]])
+
+        self.assertTrue(identity.is_identity())
+        self.assertTrue(near_identity.is_identity())
+        self.assertFalse(non_identity.is_identity())
+        self.assertFalse(non_square.is_identity())
+
+    def test_matrix_has_orthonormal_columns(self):
+        scale = 1 / math.sqrt(2)
+        orthonormal = Matrix([[scale, scale], [scale, -scale]])
+        not_orthonormal = Matrix([[1, 0], [0, 2]])
+
+        self.assertTrue(orthonormal.has_orthonormal_columns())
+        self.assertFalse(not_orthonormal.has_orthonormal_columns())
+
 
 if __name__ == "__main__":
     unittest.main()
